@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صندوق الزاوية</title>
+<meta name="theme-color" content="#0e4d3a">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e4;--card:#fff;--ink:#16231d;--mute:#66736b;--green:#0e4d3a;--green2:#15694f;--gold:#b8892b;--gold2:#f0d48a;--red:#b3261e;--line:#e6dcc3;--soft:#f0e8d2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;background:var(--soft)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.mute{color:var(--mute)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--green);color:#fff;padding:18px 0 92px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto -60px -120px auto;width:340px;height:340px;border-radius:50%;border:40px solid rgb(240 212 138/.08)}
+.top{display:flex;align-items:center;gap:12px}
+.top img{width:54px;height:54px}
+.top h1{margin:0;font:700 26px/1.15 Amiri,serif}
+.top p{margin:0;color:var(--gold2);font-size:13px}
+.top .sp{flex:1}
+.top button{background:rgb(255 255 255/.12);color:#fff;min-height:40px;font-size:14px}
+nav{display:flex;gap:6px;margin-top:18px;overflow-x:auto}
+nav a{color:#d6e5dd;text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:700;white-space:nowrap;font-size:15px}
+nav a.on{background:#fff;color:var(--green)}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <img src="logo.png" alt="">
+      <div><h1 id="appTitle">صندوق الشباب المقيمين</h1><p id="appSub">زاوية سيدي فاتح · الطريقة القادرية البودشيشية</p></div>
+      <span class="sp"></span>
+      <button id="loginBtn">دخول الأمين</button>
+    </div>
+    <nav id="nav">
+      <a href="#home" class="on">الرئيسية</a><a href="#day">اليومية</a><a href="#report">التقرير الشهري</a><a href="#settings" id="navSet" hidden>الإعدادات</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero{position:relative;z-index:1;margin-top:-72px;display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+.cash{background:var(--card);border-radius:22px;padding:20px 22px;box-shadow:0 14px 34px rgb(14 77 58/.16);border-top:5px solid var(--gold)}
+.cash .l{font-weight:700;color:var(--mute)}
+.cash .v{font:800 56px/1.05 Cairo;color:var(--green)}
+.cash .v small{font-size:22px;color:var(--gold);margin-inline-start:6px}
+.cash .u{font-size:13px;color:var(--mute);margin-top:6px}
+.mini{display:grid;gap:10px}
+.mini div{background:var(--card);border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 6px 18px rgb(0 0 0/.05)}
+.mini b{font-size:20px;white-space:nowrap}
+.mini .in b{color:var(--green)}.mini .out b{color:var(--gold)}.mini .ow b{color:var(--red)}
+@media(max-width:680px){.hero{grid-template-columns:1fr}.cash .v{font-size:46px}}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.acts button{background:var(--card);border:1.5px solid var(--line);min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;font-size:14px}
+.acts button i{font-style:normal;font-size:20px;font-weight:800}
+.acts .a1 i{color:var(--red)}.acts .a2 i,.acts .a3 i{color:var(--green)}.acts .a4 i{color:var(--gold)}
+</style>
+<main class="wrap">
+  <section class="hero">
+    <div class="cash">
+      <div class="l">الموجود في الصندوق الآن</div>
+      <div class="v"><span class="n" id="cash">—</span><small>درهم</small></div>
+      <div class="u" id="upd">جارٍ التحميل…</div>
+    </div>
+    <div class="mini">
+      <div class="in"><span>دخل اليوم</span><b class="n" id="tIn">—</b></div>
+      <div class="out"><span>خرج اليوم</span><b class="n" id="tOut">—</b></div>
+      <div class="ow"><span>غرامات لم تُؤدَّ</span><b class="n" id="owed">—</b></div>
+    </div>
+  </section>
+  <div class="acts" id="acts" hidden>
+    <button class="a1" data-f="penalty"><i>!</i>غرامة</button>
+    <button class="a2" data-f="payment"><i>✓</i>أداء غرامة</button>
+    <button class="a3" data-f="income"><i>+</i>مدخول</button>
+    <button class="a4" data-f="expense"><i>−</i>مصروف</button>
+  </div>
+
+<style>
+h2{font:800 21px/1.2 Cairo;margin:28px 0 12px;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:2px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.m{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;border:1.5px solid transparent}
+.m .av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--soft);color:var(--green);display:grid;place-items:center;font-weight:800}
+.m .nm{flex:1;font-weight:700;line-height:1.3}.m .nm small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.m .ow{font-weight:800;color:var(--red);white-space:nowrap}
+.m.debt{border-color:#f0c4be}
+.m.ok .ow{color:var(--green)}
+.m button{min-height:38px;padding:0 12px;background:var(--green);color:#fff;font-size:14px}
+.rules{display:flex;flex-wrap:wrap;gap:8px}
+.rules span{background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+.rules b{color:var(--gold)}
+</style>
+  <section id="v-home">
+    <h2>الأعضاء</h2>
+    <div class="grid" id="members"></div>
+    <h2>القوانين</h2>
+    <div class="rules" id="rules"></div>
+    <h2>آخر العمليات</h2>
+    <div class="log" id="recent"></div>
+  </section>
+
+<style>
+.day{background:var(--card);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.dh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px;background:var(--soft)}
+.dh b{font-size:17px;flex:1}
+.dh span{font-weight:700;font-size:14px;white-space:nowrap}
+.dh .i{color:var(--green)}.dh .o{color:var(--gold)}.dh .s{color:var(--mute)}
+.tx{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line)}
+.tx .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800}
+.tx .bd{flex:1;line-height:1.35}.tx .bd small{display:block;color:var(--mute);font-size:13px}
+.tx .am{font-weight:800;white-space:nowrap}
+.k-penalty .ic{background:#fbe3e0;color:var(--red)}.k-penalty .am{color:var(--red)}
+.k-payment .ic,.k-income .ic,.k-opening .ic{background:#dcefe6;color:var(--green)}.k-payment .am,.k-income .am,.k-opening .am{color:var(--green)}
+.k-expense .ic{background:#f6ead0;color:var(--gold)}.k-expense .am{color:var(--gold)}
+.tx .x{min-height:34px;width:34px;padding:0;background:transparent;color:var(--mute)}
+.log{background:var(--card);border-radius:18px;overflow:hidden}.log .tx:first-child{border-top:0}
+.empty{padding:22px;text-align:center;color:var(--mute)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar select,.bar input{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+</style>
+  <section id="v-day" hidden>
+    <h2>اليومية – ماذا دخل وماذا خرج كل يوم</h2>
+    <div class="bar">
+      <select id="fKind" aria-label="النوع"><option value="">كل العمليات</option><option value="in">المداخيل فقط</option><option value="expense">المصاريف فقط</option><option value="penalty">الغرامات فقط</option></select>
+      <select id="fMem" aria-label="العضو"></select>
+    </div>
+    <div id="days"></div>
+  </section>
+
+<style>
+.rep{background:var(--card);border-radius:20px;padding:22px}
+.rep h3{margin:0;font:800 22px Cairo;color:var(--green)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpis div{background:var(--soft);border-radius:14px;padding:12px}
+.kpis span{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.kpis b{font-size:22px;white-space:nowrap}
+@media(max-width:680px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rows{display:grid;gap:8px;margin:8px 0 18px}
+.row{display:grid;grid-template-columns:9em 1fr 6.5em;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.row .tr{height:14px;background:var(--soft);border-radius:8px;overflow:hidden}
+.row .tr i{display:block;height:100%;border-radius:8px;background:var(--gold)}
+.row.g .tr i{background:var(--green)}
+.row .n{text-align:left}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-size:13px}
+td.n,th.n{text-align:left}
+.rep h4{margin:18px 0 6px;font-size:17px}
+.sign{display:flex;justify-content:space-between;margin-top:28px;color:var(--mute);font-size:14px}
+</style>
+  <section id="v-report" hidden>
+    <h2>التقرير الشهري</h2>
+    <div class="bar">
+      <select id="month" aria-label="الشهر"></select>
+      <button id="print" style="background:var(--green);color:#fff">⬇️ تحميل PDF / طباعة</button>
+      <button id="csv">⬇️ Excel (CSV)</button>
+    </div>
+    <div class="rep" id="rep"></div>
+  </section>
+
+<style>
+.set{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.set h3{margin:0 0 10px;font-size:18px;color:var(--green)}
+.ed{display:grid;gap:8px}
+.ed .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ed input{min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;flex:1}
+.ed input.s{flex:0 0 90px}
+.ed label{display:flex;align-items:center;gap:6px;font-size:14px}
+.save{background:var(--green);color:#fff;margin-top:10px}
+</style>
+  <section id="v-settings" hidden>
+    <h2>الإعدادات</h2>
+    <div class="set"><h3>معلومات التطبيق</h3><div class="ed"><div class="r"><input id="sTitle" aria-label="العنوان"></div><div class="r"><input id="sSub" aria-label="العنوان الفرعي"></div></div><button class="save" data-save="info">حفظ</button></div>
+    <div class="set"><h3>الأعضاء</h3><div class="ed" id="eMembers"></div><button data-add="member">+ عضو</button> <button class="save" data-save="members">حفظ الأعضاء</button></div>
+    <div class="set"><h3>القوانين والغرامات</h3><div class="ed" id="eRules"></div><button data-add="rule">+ قانون</button> <button class="save" data-save="rules">حفظ القوانين</button></div>
+    <div class="set"><h3>أصناف المصاريف والمداخيل</h3><div class="ed"><div class="r"><b>المصاريف:</b><input id="cExp"></div><div class="r"><b>المداخيل:</b><input id="cInc"></div><p class="mute" style="margin:0;font-size:13px">افصل بين الأصناف بفاصلة ،</p></div><button class="save" data-save="cats">حفظ الأصناف</button></div>
+    <div class="set"><h3>نسخة احتياطية</h3><button id="backup">⬇️ تحميل نسخة (JSON)</button> <label style="display:inline-flex;align-items:center;gap:6px"><input type="file" id="restore" accept=".json"> استرجاع</label></div>
+  </section>
+</main>
+
+<style>
+footer{color:var(--mute);font-size:13px;text-align:center;padding:30px 16px 40px}
+dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--card)}
+dialog::backdrop{background:rgb(10 30 22/.5)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h3{margin:0;font:800 21px Cairo;color:var(--green)}
+dialog label{display:grid;gap:4px;font-weight:700;font-size:14px}
+dialog input,dialog select{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:7px 12px;min-height:40px;cursor:pointer}
+.chips input{min-height:0;width:18px;height:18px;accent-color:var(--green)}
+.chips label:has(input:checked){background:var(--green);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;gap:10px}.btns .ok{flex:1;background:var(--green);color:#fff}
+.hint{margin:-4px 0 0;color:var(--mute);font-size:13px}
+.err{color:var(--red);font-weight:700;font-size:14px;margin:0}
+.toast{position:fixed;inset-inline:16px;bottom:18px;margin:auto;max-width:420px;background:var(--green);color:#fff;border-radius:14px;padding:12px 16px;text-align:center;font-weight:700;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:none}
+@media print{
+  body{background:#fff}header,.acts,.bar,footer,#v-home,#v-day,#v-settings,h2{display:none!important}
+  #v-report{display:block!important}.rep{box-shadow:none;padding:0}.wrap{max-width:none}
+  .row .tr i,.kpis div,.tr{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<footer>أمين الصندوق: جمال الأشقر · الأعضاء يشاهدون، والأمين وحده يُسجّل</footer>
+<dialog id="dlg"><form id="frm"></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round(n*100)/100;
+const fmt=n=>{const r=r2(n);return Number.isInteger(r)?String(r):r.toFixed(2)};
+const DH=n=>fmt(n)+' DH';
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const MON=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const fdate=s=>{const [y,m,d]=s.split('-').map(Number);return d+' '+MON[m-1]+' '+y};
+const fday=s=>{const [y,m,d]=s.split('-').map(Number);return DAYS[new Date(y,m-1,d).getDay()]+' '+d+' '+MON[m-1]};
+const K={penalty:['!','غرامة'],payment:['✓','أداء غرامة'],expense:['−','مصروف'],income:['+','مدخول'],opening:['◆','رصيد افتتاحي']};
+const IN=['opening','income','payment'];
+const cashOf=t=>IN.includes(t.kind)?+t.amount:t.kind==='expense'?-t.amount:0;
+let D=null, PASS=null;
+try{PASS=localStorage.getItem('caisse_pw')}catch(e){}
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)};
+
+/* ---------- API ---------- */
+async function load(){
+  try{const r=await fetch('/api/data',{cache:'no-store'});if(!r.ok)throw 0;D=await r.json();render()}
+  catch(e){$('#upd').textContent='تعذّر تحميل البيانات. تحقق من الاتصال.'}
+}
+async function act(type,payload){
+  const r=await fetch('/api/action',{method:'POST',headers:{'content-type':'application/json','x-admin-password':PASS||''},body:JSON.stringify({type,payload})});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){logout();throw new Error('انتهت الجلسة، أعد الدخول')}
+  if(!r.ok)throw new Error(j.error||'تعذّر الحفظ');
+  D=j;render();return j;
+}
+const isAdmin=()=>!!PASS;
+function logout(){PASS=null;try{localStorage.removeItem('caisse_pw')}catch(e){}render()}
+
+/* ---------- calculations ---------- */
+function owes(){const o={};for(const t of D.tx){if(t.kind==='penalty')o[t.member]=(o[t.member]||0)+ +t.amount;if(t.kind==='payment'&&t.member)o[t.member]=(o[t.member]||0)- +t.amount}for(const k in o)o[k]=Math.max(0,r2(o[k]));return o}
+const mName=id=>(D.members.find(m=>m.id===id)||{}).name||'';
+const active=()=>D.members.filter(m=>m.active!==false);
+const sortTx=a=>[...a].sort((x,y)=>y.date.localeCompare(x.date)||(y.ts||0)-(x.ts||0));
+function txRow(t){
+  const k=K[t.kind]||['·',t.kind];const sign=t.kind==='expense'?'−':t.kind==='penalty'?'':'+';
+  const who=t.member?mName(t.member):'';const what=t.kind==='expense'||t.kind==='income'?(t.cat||k[1]):k[1];
+  return `<div class="tx k-${esc(t.kind)}"><div class="ic">${k[0]}</div><div class="bd">${esc([who,what].filter(Boolean).join(' · '))}<small>${esc(t.note||'')}${t.kind==='penalty'?' — لا يدخل الصندوق حتى يُؤدّى':''}</small></div><span class="am n">${sign}${DH(t.amount)}</span>${isAdmin()?`<button class="x" data-del="${esc(t.id)}" aria-label="حذف">✕</button>`:''}</div>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(!D)return;
+  const admin=isAdmin(), o=owes(), td=today();
+  $('#appTitle').textContent=D.title;$('#appSub').textContent=D.subtitle||'';
+  $('#loginBtn').textContent=admin?'خروج':'دخول الأمين';
+  $('#acts').hidden=!admin;$('#navSet').hidden=!admin;
+  const cash=D.tx.reduce((s,t)=>s+cashOf(t),0);
+  const tIn=D.tx.filter(t=>t.date===td&&IN.includes(t.kind)&&t.kind!=='opening').reduce((s,t)=>s+ +t.amount,0);
+  const tOut=D.tx.filter(t=>t.date===td&&t.kind==='expense').reduce((s,t)=>s+ +t.amount,0);
+  $('#cash').textContent=fmt(cash);$('#tIn').textContent='+'+DH(tIn);$('#tOut').textContent='−'+DH(tOut);
+  $('#owed').textContent=DH(Object.values(o).reduce((a,b)=>a+b,0));
+  $('#upd').textContent=D.updatedAt?'آخر تحديث: '+new Date(D.updatedAt).toLocaleString('ar-MA',{dateStyle:'medium',timeStyle:'short'}):'';
+  $('#members').innerHTML=active().map(m=>{const v=o[m.id]||0;return `<div class="m ${v>0?'debt':'ok'}"><div class="av">${esc(m.name.trim()[0]||'؟')}</div><div class="nm">${esc(m.name)}<small>${esc(m.group||'')}</small></div><span class="ow n">${v>0?DH(v):'✓'}</span>${admin&&v>0?`<button data-pay="${esc(m.id)}">أدّى</button>`:''}</div>`}).join('');
+  $('#rules').innerHTML=D.rules.map(r=>`<span>${esc(r.label)} : <b class="n">${DH(r.amount)}</b></span>`).join('');
+  $('#recent').innerHTML=sortTx(D.tx).slice(0,6).map(txRow).join('')||'<div class="empty">لا توجد عمليات</div>';
+  renderDays();renderMonths();renderReport();if(admin)renderSettings();route();
+}
+function renderDays(){
+  const fm=$('#fMem'),cur=fm.value;fm.innerHTML='<option value="">كل الأعضاء</option>'+D.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');fm.value=cur;
+  const fk=$('#fKind').value;
+  let list=D.tx.filter(t=>(!fm.value||t.member===fm.value)&&(!fk||(fk==='in'?IN.includes(t.kind):t.kind===fk)));
+  const asc=[...D.tx].sort((a,b)=>a.date.localeCompare(b.date)||(a.ts||0)-(b.ts||0));
+  const endBal={};let run=0;for(const t of asc){run+=cashOf(t);endBal[t.date]=run}
+  const by={};for(const t of list)(by[t.date]=by[t.date]||[]).push(t);
+  $('#days').innerHTML=Object.keys(by).sort().reverse().map(d=>{
+    const ts=by[d],i=ts.filter(t=>IN.includes(t.kind)).reduce((s,t)=>s+ +t.amount,0),x=ts.filter(t=>t.kind==='expense').reduce((s,t)=>s+ +t.amount,0);
+    return `<div class="day"><div class="dh"><b>${esc(fday(d))}</b><span class="i n">+${DH(i)}</span><span class="o n">−${DH(x)}</span><span class="s">الرصيد آخر اليوم: <span class="n">${DH(endBal[d]||0)}</span></span></div>${sortTx(ts).map(txRow).join('')}</div>`}).join('')||'<div class="empty">لا توجد عمليات</div>';
+}
+function months(){const s=new Set(D.tx.map(t=>t.date.slice(0,7)));s.add(today().slice(0,7));return [...s].sort().reverse()}
+function renderMonths(){const sel=$('#month'),cur=sel.value;sel.innerHTML=months().map(m=>{const [y,mm]=m.split('-').map(Number);return `<option value="${m}">${MON[mm-1]} ${y}</option>`}).join('');sel.value=cur;if(!sel.value)sel.value=months()[0]}
+function monthData(ym){
+  const start=ym+'-01',inM=t=>t.date.slice(0,7)===ym;
+  const before=D.tx.filter(t=>t.date<start).reduce((s,t)=>s+cashOf(t),0);
+  const tx=D.tx.filter(inM);
+  const opening=tx.filter(t=>t.kind==='opening').reduce((s,t)=>s+ +t.amount,0);
+  const pays=tx.filter(t=>t.kind==='payment').reduce((s,t)=>s+ +t.amount,0);
+  const incs=tx.filter(t=>t.kind==='income'),exps=tx.filter(t=>t.kind==='expense');
+  const group=a=>{const g={};for(const t of a){const c=t.cat||'أخرى';g[c]=(g[c]||0)+ +t.amount}return Object.entries(g).sort((a,b)=>b[1]-a[1])};
+  const inc=incs.reduce((s,t)=>s+ +t.amount,0),exp=exps.reduce((s,t)=>s+ +t.amount,0);
+  const per={};for(const t of tx){if(!t.member)continue;const p=per[t.member]=per[t.member]||{pen:0,pay:0};if(t.kind==='penalty')p.pen+= +t.amount;if(t.kind==='payment')p.pay+= +t.amount}
+  return {before:before+opening,pays,inc,exp,end:before+opening+pays+inc-exp,expG:group(exps),incG:group(incs),per,tx,penM:tx.filter(t=>t.kind==='penalty').reduce((s,t)=>s+ +t.amount,0)};
+}
+function renderReport(){
+  const ym=$('#month').value;if(!ym)return;const [y,m]=ym.split('-').map(Number);const R=monthData(ym),o=owes();
+  const bars=(g,cls)=>{const mx=Math.max(1,...g.map(x=>x[1]));return g.map(([c,v])=>`<div class="row ${cls}"><span>${esc(c)}</span><span class="tr"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span class="n">${DH(v)}</span></div>`).join('')||'<p class="mute">لا شيء</p>'};
+  const perRows=D.members.filter(mm=>R.per[mm.id]||o[mm.id]).map(mm=>{const p=R.per[mm.id]||{pen:0,pay:0};return `<tr><td>${esc(mm.name)}</td><td class="n">${DH(p.pen)}</td><td class="n">${DH(p.pay)}</td><td class="n" style="color:var(--red)">${DH(o[mm.id]||0)}</td></tr>`}).join('');
+  $('#rep').innerHTML=`<h3>تقرير صندوق ${esc(MON[m-1])} ${y}</h3><p class="mute" style="margin:2px 0 0">${esc(D.title)} — ${esc(D.subtitle||'')}</p>
+  <div class="kpis"><div><span>رصيد بداية الشهر</span><b class="n">${DH(R.before)}</b></div><div><span>المداخيل (أداءات + مساهمات)</span><b class="n" style="color:var(--green)">+${DH(R.pays+R.inc)}</b></div><div><span>المصاريف</span><b class="n" style="color:var(--gold)">−${DH(R.exp)}</b></div><div><span>رصيد نهاية الشهر</span><b class="n" style="color:var(--green)">${DH(R.end)}</b></div></div>
+  <h4>المصاريف حسب الصنف</h4><div class="rows">${bars(R.expG,'')}</div>
+  <h4>المداخيل</h4><div class="rows">${bars([...(R.pays?[['أداء الغرامات',R.pays]]:[]),...R.incG],'g')}</div>
+  <h4>الغرامات خلال الشهر (${DH(R.penM)})</h4>
+  <table><thead><tr><th>العضو</th><th class="n">غرامات الشهر</th><th class="n">أدّى</th><th class="n">المتبقي الآن</th></tr></thead><tbody>${perRows||'<tr><td colspan="4" class="mute">لا توجد غرامات</td></tr>'}</tbody></table>
+  <h4>تفاصيل المصاريف</h4>
+  <table><thead><tr><th>التاريخ</th><th>الصنف</th><th>البيان</th><th class="n">المبلغ</th></tr></thead><tbody>${R.tx.filter(t=>t.kind==='expense').sort((a,b)=>a.date.localeCompare(b.date)).map(t=>`<tr><td>${esc(fdate(t.date))}</td><td>${esc(t.cat||'')}</td><td>${esc(t.note||'')}</td><td class="n">${DH(t.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">لا توجد مصاريف</td></tr>'}</tbody></table>
+  <div class="sign"><span>أمين الصندوق: جمال الأشقر</span><span>التوقيع: ..................</span></div>`;
+}
+function renderSettings(){
+  if(document.activeElement&&$('#v-settings').contains(document.activeElement))return;
+  $('#sTitle').value=D.title;$('#sSub').value=D.subtitle||'';
+  $('#eMembers').innerHTML=D.members.map(m=>`<div class="r" data-id="${esc(m.id)}"><input value="${esc(m.name)}" data-k="name" aria-label="الاسم"><input value="${esc(m.group||'')}" data-k="group" placeholder="المجموعة" aria-label="المجموعة"><label><input type="checkbox" data-k="active" ${m.active!==false?'checked':''}>نشط</label></div>`).join('');
+  $('#eRules').innerHTML=D.rules.map(r=>`<div class="r" data-id="${esc(r.id)}"><input value="${esc(r.label)}" data-k="label" aria-label="القانون"><input class="s" type="number" step="0.5" min="0" value="${esc(r.amount)}" data-k="amount" aria-label="المبلغ"></div>`).join('');
+  $('#cExp').value=D.cats.expense.join('، ');$('#cInc').value=D.cats.income.join('، ');
+}
+
+/* ---------- forms ---------- */
+const dlg=$('#dlg'),frm=$('#frm');
+function form(html,ok,okText='حفظ'){
+  frm.innerHTML=html+`<p class="err" id="ferr"></p><div class="btns"><button type="button" class="no">إلغاء</button><button class="ok">${okText}</button></div>`;
+  frm.querySelector('.no').onclick=()=>dlg.close();
+  frm.onsubmit=async e=>{e.preventDefault();const b=frm.querySelector('.ok');b.disabled=true;$('#ferr').textContent='';
+    try{const msg=await ok(new FormData(frm));dlg.close();if(msg)toast(msg)}catch(err){$('#ferr').textContent=err.message||'خطأ'}b.disabled=false};
+  dlg.showModal();
+}
+const dateIn=`<label>التاريخ<input type="date" name="date" value="${today()}" required></label>`;
+const chips=(name,items,type='checkbox',checked)=>`<div class="chips">${items.map(([v,l])=>`<label><input type="${type}" name="${name}" value="${esc(v)}" ${checked===v?'checked':''}>${esc(l)}</label>`).join('')}</div>`;
+
+function fPenalty(){
+  form(`<h3>تسجيل غرامة</h3>
+  <label>السبب<select name="rule" id="rs">${D.rules.map(r=>`<option value="${esc(r.id)}">${esc(r.label)} — ${DH(r.amount)}</option>`).join('')}<option value="">أخرى (مبلغ يدوي)</option></select></label>
+  <div class="two"><label>المبلغ لكل عضو<input type="number" name="amount" id="ra" step="0.5" min="0.5" required></label>${dateIn}</div>
+  <b style="font-size:14px">الأعضاء المعنيّون</b>${chips('all',[['1','الجميع']])}${chips('m',active().map(m=>[m.id,m.name]))}
+  ${chips('paid',[['1','أدّوا في الحين → يدخل المبلغ الصندوق مباشرة']])}
+  <label>ملاحظة<input name="note" placeholder="مثال: الفجر يوم الأحد"></label>`,
+  async f=>{const ms=f.getAll('m'),amt=+f.get('amount'),r=D.rules.find(x=>x.id===f.get('rule'));if(!ms.length)throw new Error('اختر عضواً واحداً على الأقل');
+    const note=f.get('note')||(r?r.label:'غرامة'),d=f.get('date'),list=[];
+    for(const m of ms){list.push({kind:'penalty',member:m,amount:amt,rule:r?r.id:'',note,date:d});if(f.get('paid'))list.push({kind:'payment',member:m,amount:amt,note:'أداء: '+note,date:d})}
+    await act('addTx',list);return f.get('paid')?`+${DH(amt*ms.length)} دخلت الصندوق`:`تم تسجيل الغرامة لـ ${ms.length} عضو`});
+  const rs=$('#rs'),ra=$('#ra'),sync=()=>{const r=D.rules.find(x=>x.id===rs.value);if(r)ra.value=r.amount};rs.onchange=sync;sync();
+  frm.querySelector('input[name=all]').onchange=e=>frm.querySelectorAll('input[name=m]').forEach(c=>c.checked=e.target.checked);
+}
+function fPayment(mid){
+  const o=owes(),deb=active().filter(m=>o[m.id]>0);
+  form(`<h3>أداء غرامة</h3><p class="hint">المبلغ المؤدّى يُضاف مباشرة إلى الصندوق</p>
+  <label>العضو<select name="member" id="pm">${deb.map(m=>`<option value="${esc(m.id)}" ${m.id===mid?'selected':''}>${esc(m.name)} — عليه ${DH(o[m.id])}</option>`).join('')||'<option value="">لا أحد عليه شيء</option>'}</select></label>
+  <div class="two"><label>المبلغ<input type="number" name="amount" id="pa" step="0.5" min="0.5" required></label>${dateIn}</div>`,
+  async f=>{if(!f.get('member'))throw new Error('لا يوجد عضو');const a=+f.get('amount');await act('addTx',{kind:'payment',member:f.get('member'),amount:a,note:'أداء غرامة',date:f.get('date')});return `+${DH(a)} دخلت الصندوق ✓`},'تأكيد الأداء');
+  const pm=$('#pm'),pa=$('#pa'),sync=()=>{pa.value=o[pm.value]?fmt(o[pm.value]):''};pm.onchange=sync;sync();
+}
+function fMoney(kind){
+  const cats=D.cats[kind]||[];
+  form(`<h3>${kind==='expense'?'مصروف (خرج من الصندوق)':'مدخول (دخل إلى الصندوق)'}</h3>
+  <b style="font-size:14px">الصنف</b>${chips('cat',cats.map(c=>[c,c]),'radio',cats[0])}
+  <div class="two"><label>المبلغ<input type="number" name="amount" step="0.5" min="0.5" required></label>${dateIn}</div>
+  ${kind==='income'?`<label>العضو (اختياري)<select name="member"><option value="">—</option>${active().map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select></label>`:''}
+  <label>البيان<input name="note" placeholder="${kind==='expense'?'مثال: 10 خبزات، جافيل وصابون…':'مثال: مساهمة شهرية'}"></label>`,
+  async f=>{const a=+f.get('amount');await act('addTx',{kind,amount:a,cat:f.get('cat')||'',member:f.get('member')||'',note:f.get('note')||'',date:f.get('date')});return kind==='expense'?`−${DH(a)} خرجت من الصندوق`:`+${DH(a)} دخلت الصندوق`});
+}
+function fLogin(){
+  form(`<h3>دخول أمين الصندوق</h3><label>كلمة السر<input type="password" name="pw" required autocomplete="current-password"></label>`,
+  async f=>{const pw=f.get('pw');const r=await fetch('/api/login',{method:'POST',headers:{'x-admin-password':pw}});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||'كلمة السر غير صحيحة')}PASS=pw;try{localStorage.setItem('caisse_pw',pw)}catch(e){}render();return 'مرحباً، يمكنك الآن التسجيل'},'دخول');
+}
+function fDel(id){const t=D.tx.find(x=>x.id===id);if(!t)return;
+  form(`<h3>حذف هذه العملية؟</h3><div class="log">${txRow(t).replace(/<button[^]*?<\/button>/,'')}</div><p class="hint">${esc(fdate(t.date))}</p>`,async()=>{await act('deleteTx',id);return 'تم الحذف'},'حذف');}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.f==='penalty')fPenalty();else if(b.dataset.f==='payment')fPayment('');else if(b.dataset.f)fMoney(b.dataset.f);
+  else if(b.dataset.pay)fPayment(b.dataset.pay);else if(b.dataset.del)fDel(b.dataset.del);
+  else if(b.dataset.add==='member')$('#eMembers').insertAdjacentHTML('beforeend','<div class="r" data-id=""><input data-k="name" placeholder="الاسم"><input data-k="group" placeholder="المجموعة"><label><input type="checkbox" data-k="active" checked>نشط</label></div>');
+  else if(b.dataset.add==='rule')$('#eRules').insertAdjacentHTML('beforeend','<div class="r" data-id=""><input data-k="label" placeholder="القانون"><input class="s" type="number" step="0.5" min="0" data-k="amount" placeholder="DH"></div>');
+  else if(b.dataset.save)saveSet(b.dataset.save,b);
+});
+const rowsOf=sel=>$$(sel+' .r').map(r=>{const o={id:r.dataset.id};r.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.type==='checkbox'?i.checked:i.value);return o});
+async function saveSet(w,b){b.disabled=true;try{
+  if(w==='info')await act('setInfo',{title:$('#sTitle').value,subtitle:$('#sSub').value});
+  if(w==='members')await act('setMembers',rowsOf('#eMembers'));
+  if(w==='rules')await act('setRules',rowsOf('#eRules'));
+  if(w==='cats'){const sp=v=>v.split(/[,،]/).map(s=>s.trim()).filter(Boolean);await act('setCats',{expense:sp($('#cExp').value),income:sp($('#cInc').value)})}
+  document.activeElement.blur();renderSettings();toast('تم الحفظ')}catch(e){toast(e.message)}b.disabled=false}
+$('#loginBtn').onclick=()=>isAdmin()?(logout(),toast('تم الخروج')):fLogin();
+$('#fKind').onchange=renderDays;$('#fMem').onchange=renderDays;$('#month').onchange=renderReport;
+$('#print').onclick=()=>{location.hash='report';setTimeout(()=>window.print(),150)};
+const download=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('#csv').onclick=()=>{const ym=$('#month').value,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['التاريخ','النوع','العضو','الصنف','البيان','المبلغ']].concat(D.tx.filter(t=>t.date.slice(0,7)===ym).sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,(K[t.kind]||[])[1],mName(t.member),t.cat||'',t.note||'',t.amount]));
+  download('caisse_'+ym+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv')};
+$('#backup').onclick=()=>download('caisse_backup_'+today()+'.json',JSON.stringify(D,null,1),'application/json');
+$('#restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await act('restore',JSON.parse(await f.text()));toast('تم الاسترجاع')}catch(err){toast(err.message||'ملف غير صالح')}e.target.value=''};
+function route(){const h=(location.hash||'#home').slice(1);const v=['home','day','report','settings'].includes(h)&&(h!=='settings'||isAdmin())?h:'home';
+  ['home','day','report','settings'].forEach(x=>$('#v-'+x).hidden=x!==v);$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+addEventListener('hashchange',route);route();
+load();setInterval(()=>{if(!dlg.open&&document.visibilityState==='visible')load()},30000);
+}
+</script>
+</body>
+</html>
